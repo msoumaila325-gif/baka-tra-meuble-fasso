@@ -1,0 +1,7 @@
+{
+  "name": "BAKA-TRA MEUBLE FASSO",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium",
+  "forwardPorts": [3000],
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint", "editorconfig.editorconfig", "ms-playwright.playwright"] } }
+}

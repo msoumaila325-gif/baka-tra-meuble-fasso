@@ -2,16 +2,31 @@
 
 Le site vitrine du magasin, en TypeScript avec Next.js. Il n'y a ni prix, ni vente en ligne, ni base de données : le visiteur choisit ses meubles, puis WhatsApp s'ouvre avec un message déjà écrit.
 
-## Ouvrir le site sur son ordinateur
+## Installer le site sur un ordinateur
 
-Il faut Node.js 20.9 ou plus récent. Dans le dossier du site :
+Il faut [Git](https://git-scm.com) et [Node.js](https://nodejs.org) 20.9 ou plus récent (24 conseillé ; avec nvm, `nvm install` prend la bonne version).
 
 ```bash
-npm install     # la première fois seulement
+git clone https://github.com/msoumaila325-gif/baka-tra-meuble-fasso.git
+cd baka-tra-meuble-fasso
+npm ci
 npm run dev
 ```
 
-Ouvrez ensuite http://localhost:3000. Le site se met à jour tout seul quand vous enregistrez un fichier.
+Ouvrez ensuite http://localhost:3000. Le site se met à jour tout seul quand vous enregistrez un fichier. Les fois suivantes, `npm run dev` suffit.
+
+Sans rien installer : sur GitHub, « Code », puis « Codespaces » ouvre le projet déjà prêt dans le navigateur. Le même environnement s'ouvre dans VS Code avec l'extension Dev Containers et Docker.
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `npm run dev` | Ouvre le site pour travailler dessus |
+| `npm run verifier` | Cherche les erreurs dans le code, comme un meuble ou une couleur mal écrits |
+| `npm test` | Essaie le site comme un visiteur, sur ordinateur et sur téléphone |
+| `npm run build` puis `npm start` | Fabrique la version finale et l'ouvre |
+
+Avant le premier `npm test`, installez son navigateur avec `npx playwright install chromium`. GitHub lance ces contrôles à chaque envoi (onglet « Actions »).
 
 ## Ajouter une photo à un meuble
 
@@ -39,8 +54,6 @@ Pour remplacer une photo, gardez le même nom de fichier.
 | Les autres textes de l'accueil | `app/page.tsx` |
 | Les couleurs du site et la mise en page | `app/globals.css` |
 
-`npm run verifier` signale les erreurs, comme un meuble ou une couleur mal écrits.
-
 ## Envoyer ses changements sur GitHub
 
 ```bash
@@ -49,6 +62,20 @@ git commit -m "Ce que j'ai changé"
 git push
 ```
 
+## Versions sauvegardées
+
+`modele-1` est la première version complète du site. Elle ne bouge plus, même si le site change ensuite. Pour en faire une copie dans un nouveau dossier, avec sa propre branche :
+
+```bash
+git clone https://github.com/msoumaila325-gif/baka-tra-meuble-fasso.git modele-2
+cd modele-2
+git switch -c modele-2 modele-1
+npm ci
+npm run dev
+```
+
+Les deux modèles peuvent être ouverts en même temps : le second s'ouvre sur l'adresse affichée dans le terminal, en général http://localhost:3001.
+
 ## Le reste du code
 
-`app/` contient les pages, `composants/` les morceaux de page, `lib/` les photos, WhatsApp et les animations. L'origine des photos provisoires est dans `public/images/SOURCES.md`, les licences des polices dans `app/fonts/LICENCES.md`.
+`app/` contient les pages, `composants/` les morceaux de page, `lib/` les photos, WhatsApp et les animations, `tests/` les essais automatiques. L'origine des photos provisoires est dans `public/images/SOURCES.md`, les licences des polices dans `app/fonts/LICENCES.md`.

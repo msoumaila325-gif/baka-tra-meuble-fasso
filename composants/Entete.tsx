@@ -22,11 +22,11 @@ export function Entete() {
   const [rayon, setRayon] = useState<Rayon | null>(null);
   const [menu, setMenu] = useState(false);
   const [recherche, setRecherche] = useState(false);
+  const [texte, setTexte] = useState('');
   const entete = useRef<HTMLElement>(null), nav = useRef<HTMLElement>(null);
   const attente = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const fermer = () => { clearTimeout(attente.current); setRayon(null); setMenu(false); setRecherche(false); };
-  useEffect(fermer, [chemin]);
+  const fermer = () => { clearTimeout(attente.current); setRayon(null); setMenu(false); setRecherche(false); setTexte(''); };
   useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; }, [menu]);
   useEffect(() => {
     const dehors = (e: Event) => { if (!entete.current!.contains(e.target as Node)) fermer(); };
@@ -37,8 +37,8 @@ export function Entete() {
       fermer();
     };
     const taille = matchMedia(LARGE);
-    document.addEventListener('click', dehors); document.addEventListener('keydown', touche); taille.addEventListener('change', fermer);
-    return () => { document.removeEventListener('click', dehors); document.removeEventListener('keydown', touche); taille.removeEventListener('change', fermer); };
+    document.addEventListener('click', dehors); document.addEventListener('keydown', touche); taille.addEventListener('change', fermer); addEventListener('popstate', fermer);
+    return () => { document.removeEventListener('click', dehors); document.removeEventListener('keydown', touche); taille.removeEventListener('change', fermer); removeEventListener('popstate', fermer); };
   }, []);
 
   const survol = (e: PointerEvent, cible: Rayon | null) => {
@@ -60,7 +60,7 @@ export function Entete() {
   const bouton = (nom: string, cible: Rayon, href: string) => (
     <button aria-expanded={rayon === cible} aria-current={actif === cible ? 'page' : undefined} onClick={e => clicRayon(e, cible, href)}>{nom}</button>
   );
-  const bloc = (cible: Rayon) => ({ className: `rayon${rayon === cible ? ' ouvert' : ''}`, onPointerEnter: (e: PointerEvent) => survol(e, cible), onPointerLeave: (e: PointerEvent) => survol(e, null) });
+  const classe = (cible: Rayon) => `rayon${rayon === cible ? ' ouvert' : ''}`;
 
   return (
     <>
@@ -73,7 +73,7 @@ export function Entete() {
           </Link>
           <nav id="menu" ref={nav} aria-label="Menu principal" className={menu ? 'ouvert' : ''} onBlur={quitter}>
             {lien('/', 'Accueil')}
-            <div {...bloc('meubles')}>
+            <div className={classe('meubles')} onPointerEnter={e => survol(e, 'meubles')} onPointerLeave={e => survol(e, null)}>
               {bouton('Meubles', 'meubles', '/catalogue')}
               <div className="mega"><div className="large">
                 <Link className="tous" href="/catalogue">Tous les meubles</Link>
@@ -85,7 +85,7 @@ export function Entete() {
                 </ul>
               </div></div>
             </div>
-            <div {...bloc('pieces')}>
+            <div className={classe('pieces')} onPointerEnter={e => survol(e, 'pieces')} onPointerLeave={e => survol(e, null)}>
               {bouton('Pièces', 'pieces', '/inspirations')}
               <div className="mega"><div className="large">
                 <ul className="vignes">
@@ -104,7 +104,7 @@ export function Entete() {
             <button className="rond" id="ouvrir" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => { const oui = !menu; fermer(); setMenu(oui); }}><i /></button>
           </div>
         </div>
-        <Recherche ouvert={recherche} meubles={meubles} />
+        <Recherche ouvert={recherche} texte={texte} ecrire={setTexte} fermer={fermer} />
       </header>
       <div id="voile" className={rayon || menu ? 'vu' : ''} />
     </>
@@ -114,12 +114,11 @@ export function Entete() {
 /* Sans accents ni majuscules, pour que « canape » trouve « Canapé ». */
 const simple = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-function Recherche({ ouvert, meubles }: { ouvert: boolean; meubles: MeubleAvecPhotos[] }) {
+function Recherche({ ouvert, texte, ecrire, fermer }: { ouvert: boolean; texte: string; ecrire: (t: string) => void; fermer: () => void }) {
   const router = useRouter();
-  const { choisirCouleur } = useBoutique();
+  const { meubles, choisirCouleur } = useBoutique();
   const champ = useRef<HTMLInputElement>(null);
-  const [texte, setTexte] = useState('');
-  useEffect(() => { if (ouvert) champ.current!.focus(); else setTexte(''); }, [ouvert]);
+  useEffect(() => { if (ouvert) champ.current!.focus(); }, [ouvert]);
 
   const mots = simple(texte).split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/s$/, ''));
   const dansNom = (m: MeubleAvecPhotos) => mots.filter(x => simple(m.nom).includes(x)).length; // le nom compte plus que la catégorie
@@ -134,12 +133,13 @@ function Recherche({ ouvert, meubles }: { ouvert: boolean; meubles: MeubleAvecPh
     const premier = trouves[0];
     if (!premier) return;
     if (premier.couleur) choisirCouleur(premier.m.id, premier.couleur);
+    fermer();
     router.push(`/meuble/${premier.m.id}`);
   };
   return (
     <form id="recherche" role="search" className={`large${ouvert ? ' ouvert' : ''}`} onSubmit={envoyer}>
       <label className="cache" htmlFor="q">Rechercher un meuble</label>
-      <input ref={champ} id="q" type="search" placeholder="Un canapé, une table, une couleur…" autoComplete="off" value={texte} onChange={e => setTexte(e.target.value)} />
+      <input ref={champ} id="q" type="search" placeholder="Un canapé, une table, une couleur…" autoComplete="off" value={texte} onChange={e => ecrire(e.target.value)} />
       <div id="trouves" aria-live="polite">
         {trouves.map(({ m, couleur }) => (
           <LienMeuble key={m.id} id={m.id} couleur={couleur}>
