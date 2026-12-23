@@ -1,6 +1,6 @@
-@font-face{font-family:"Young Serif";src:url(../fonts/young-serif.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-@font-face{font-family:Caveat;src:url(../fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Young Serif";src:url(./fonts/young-serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(./fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Caveat;src:url(./fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
 
 /* Couleurs prises dans le logo */
 :root{
@@ -46,7 +46,7 @@ main:focus{outline:0}
 /* En-tête */
 .demo{background:var(--lin);font-size:14px}
 .demo .large{display:flex;justify-content:space-between;gap:24px;padding-block:7px}.demo p+p{color:var(--gris)}
-header{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--trait)}
+body>header{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--trait)}
 .tete{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:84px}
 .marque{display:flex;align-items:center;gap:12px;text-decoration:none}
 .marque img{transition:transform .6s var(--elan)}.marque:hover img{transform:rotate(-8deg) scale(1.06)}
@@ -166,7 +166,7 @@ header{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid v
 .glisse img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;object-position:50% 70%}
 .dit{display:grid;align-content:center;justify-items:start;gap:14px;padding:clamp(28px,4vw,56px)}.dit .plein{margin-top:8px}
 .trio{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,33fr) minmax(0,26fr);background:var(--creme)}
-.gestes{color:#fff;background:linear-gradient(#08361ac7,#08361ae6),url(../images/produits/koulouba/vert-4.jpg) center/cover;display:grid;align-content:center;gap:22px;padding:clamp(28px,3vw,44px)}
+.gestes{color:#fff;background:linear-gradient(#08361ac7,#08361ae6),url(/images/produits/koulouba/vert-4.jpg) center/cover;display:grid;align-content:center;gap:22px;padding:clamp(28px,3vw,44px)}
 .gestes h2{font-size:clamp(23px,2vw,27px)}.gestes ol{margin:0;padding:0;list-style:none;display:grid;gap:16px}.gestes li{display:flex;align-items:center;gap:14px;font-weight:550}.gestes .picto{color:var(--or-clair)}
 .matieres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:clamp(28px,3.4vw,44px)}
 .matieres a{display:grid;justify-items:center;text-decoration:none;border-left:1px solid var(--trait);line-height:1.4}.matieres a:first-child{border:0}
@@ -338,10 +338,15 @@ footer{background:var(--creme);border-top:1px solid var(--trait);padding-block:4
   .choix,.trois{grid-template-columns:minmax(0,1fr)}
   .article{grid-template-columns:96px minmax(0,1fr)}.article .fond{grid-row:span 2}.article .lien{grid-column:2;justify-self:start}
 }
-/* Passage d'une page à l'autre */
-header{view-transition-name:entete}
-::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-::view-transition-old(root){animation-duration:.2s}::view-transition-new(root){animation-duration:.45s}
-@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}#pause{display:none}}
+/* Passage d'une page à l'autre : la photo du meuble s'agrandit, le reste se fond. */
+body>header{view-transition-name:entete}
+::view-transition{pointer-events:none}
+::view-transition-group(.photo){animation-duration:.5s;animation-timing-function:var(--elan)}
+::view-transition-old(.page){animation-duration:.2s}::view-transition-new(.page){animation-duration:.45s}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}#pause{display:none}}
 .credit{margin-top:32px;font-size:14px;color:var(--gris)}
 @media(max-width:360px){.marque img{width:42px;height:42px}.marque b{font-size:17px}.marque small{font-size:11px}.outils .rond{width:42px}.titres h2{font-size:29px}.chiffres div{padding-inline:14px}}
+
+/* Changement de couleur sur la fiche */
+.change{animation:change .45s var(--elan)}
+@keyframes change{from{opacity:0;transform:scale(.97)}}
