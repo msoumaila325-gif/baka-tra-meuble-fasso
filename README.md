@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Ouvrez ensuite http://localhost:3000. Le site se met à jour tout seul quand vous enregistrez un fichier. Les fois suivantes, `npm run dev` suffit.
+Ouvrez ensuite http://localhost:3000. Le site se met à jour tout seul quand vous enregistrez un fichier. Les fois suivantes, `npm run dev` suffit. Si un autre site occupe déjà cette adresse, choisissez-en une autre avec `npm run dev -- -p 3001`.
 
 Sans rien installer : sur GitHub, « Code », puis « Codespaces » ouvre le projet déjà prêt dans le navigateur. Le même environnement s'ouvre dans VS Code avec l'extension Dev Containers et Docker.
 
@@ -64,12 +64,12 @@ git push
 
 ## Versions sauvegardées
 
-`modele-1` est la première version complète du site. Elle ne bouge plus, même si le site change ensuite. Pour en faire une copie dans un nouveau dossier, avec sa propre branche :
+La branche `modele-1` garde la première version complète du site. Les changements envoyés sur `main` ne la touchent pas : n'y travaillez pas directement, faites-en une copie. Pour copier ce modèle dans un nouveau dossier, avec sa propre branche :
 
 ```bash
 git clone https://github.com/msoumaila325-gif/baka-tra-meuble-fasso.git modele-2
 cd modele-2
-git switch -c modele-2 modele-1
+git switch --no-track -c modele-2 origin/modele-1
 npm ci
 npm run dev
 ```
