@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BAKA-TRA MEUBLE FASSO</title>
+<meta name="claude:search" content="Vitrine de meubles BAKA-TRA MEUBLE FASSO : grandes photos animées, menus par rayon, recherche, nouveautés, galerie par pièce, changement de couleur en direct, catalogue filtré par couleur et matière, sélection à envoyer sur WhatsApp. Vert, or et crème du logo.">
+<meta name="description" content="Canapés, lits, tables, rangements et bureaux. Choisissez vos meubles et leurs couleurs, puis écrivez-nous sur WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/logo/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<p class="demo">Site de démonstration : les meubles et les photos sont des exemples.</p>
+
+<header>
+  <div class="tete">
+    <button class="rond" id="ouvrir" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
+    <a class="marque" href="#accueil" aria-label="BAKA-TRA MEUBLE FASSO, accueil">
+      <img src="images/logo/logo.png" width="76" height="76" alt="">
+      <span><b>BAKA-TRA</b><small>MEUBLE FASSO</small></span>
+    </a>
+    <form id="recherche" role="search">
+      <label class="cache" for="q">Rechercher un meuble</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+      <input id="q" type="search" placeholder="Que cherchez-vous&nbsp;?" autocomplete="off">
+      <div id="trouves" aria-live="polite"></div>
+    </form>
+    <a class="plein" id="vers-selection" href="#selection"><span class="long">Ma sélection</span><span class="court">Sélection</span> <b id="nb-selection">0</b></a>
+  </div>
+  <nav id="menu" aria-label="Menu principal"></nav>
+</header>
+<div id="voile"></div>
+
+<main id="contenu" tabindex="-1"></main>
+
+<footer>
+  <div class="large pied">
+    <div>
+      <img src="images/logo/logo.png" width="120" height="120" alt="Logo BAKA-TRA MEUBLE FASSO" loading="lazy">
+    </div>
+    <div><h2>Rayons</h2><ul id="pied-rayons"></ul></div>
+    <div><h2>Le magasin</h2><ul>
+      <li><a href="#nouveautes">Nouveautés</a></li><li><a href="#inspirations">Inspirations</a></li><li><a href="#selection">Ma sélection</a></li><li><a href="#contact">Contact</a></li>
+    </ul></div>
+    <div><h2>Contact</h2><p>L’adresse du magasin, le téléphone et les horaires viendront ici.</p></div>
+  </div>
+  <p class="large credit">Photos provisoires : <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, Amazon.com, recadrées, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</footer>
+<div id="annonce" role="status" aria-live="polite"></div>
+
+<script src="js/donnees.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
