@@ -6,7 +6,7 @@
 ------------------------------------------------------------------- */
 const REGLAGES = {
   nom: 'BAKA-TRA MEUBLE FASSO',
-  whatsapp: '' // numéro avec indicatif, chiffres seulement, ex. '223XXXXXXXX'
+  whatsapp: '22366459309' // numéro avec indicatif, chiffres seulement
 };
 
 /* photo : l'image ronde de l'accueil. */

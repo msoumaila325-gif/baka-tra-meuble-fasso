@@ -12,4 +12,3 @@ Site statique : ouvrez `index.html` dans un navigateur, rien à installer. Pas d
 
 Pour ajouter un meuble : mettez ses 4 photos dans `images/produits/<id>/`, puis ajoutez une ligne dans `js/donnees.js`.
 Le site ne vend pas en ligne : le visiteur choisit ses meubles, puis WhatsApp s'ouvre avec un message déjà écrit.
-Tant que `whatsapp` est vide dans `js/donnees.js`, WhatsApp demande au visiteur à qui envoyer le message.
