@@ -9,13 +9,30 @@ const REGLAGES = {
   whatsapp: '' // numéro avec indicatif, chiffres seulement, ex. '223XXXXXXXX'
 };
 
+/* photo : l'image ronde de l'accueil. */
 const CATEGORIES = [
-  { id: 'canapes', nom: 'Canapés', image: 'koulouba/vert' },
-  { id: 'fauteuils', nom: 'Fauteuils et chaises', image: 'bougouni/brun' },
-  { id: 'tables', nom: 'Tables', image: 'niono/noyer' },
-  { id: 'lits', nom: 'Lits et chevets', image: 'tombouctou/vert' },
-  { id: 'rangements', nom: 'Rangements', image: 'douentza/brun' },
-  { id: 'bureaux', nom: 'Bureaux', image: 'kati/chene' }
+  { id: 'canapes', nom: 'Canapés', photo: 'sikasso/beige' },
+  { id: 'fauteuils', nom: 'Fauteuils et chaises', photo: 'mopti/beige' },
+  { id: 'tables', nom: 'Tables', photo: 'kita/beige' },
+  { id: 'lits', nom: 'Lits et chevets', photo: 'bandiagara/noyer' },
+  { id: 'rangements', nom: 'Rangements', photo: 'douentza/brun' },
+  { id: 'bureaux', nom: 'Bureaux', photo: 'kati/chene' }
+];
+
+/* Les pièces de la maison et les meubles qu'on y montre. */
+const PIECES = [
+  { id: 'salon', nom: 'Salon', photo: 'sikasso/beige', meubles: ['koulouba', 'djoliba', 'segou', 'badala', 'kayes', 'sikasso', 'mopti', 'bougouni', 'gao', 'kidal', 'koutiala', 'hombori', 'banamba'] },
+  { id: 'chambre', nom: 'Chambre', photo: 'tombouctou/gris', meubles: ['tombouctou', 'bandiagara', 'macina', 'nioro', 'dire'] },
+  { id: 'salle-a-manger', nom: 'Salle à manger', photo: 'san/chene', meubles: ['niono', 'san', 'kita', 'douentza'] },
+  { id: 'bureau', nom: 'Bureau', photo: 'fana/brun', meubles: ['kati', 'fana', 'hombori', 'banamba'] }
+];
+
+/* Matières mises en avant sur l'accueil. photo : le gros plan utilisé. */
+const MATIERES = [
+  { id: 'bois', nom: 'Bois', titre: 'Meubles en bois', photo: 'san/chene' },
+  { id: 'velours', nom: 'Velours', titre: 'Meubles en velours', photo: 'koulouba/vert' },
+  { id: 'tissu', nom: 'Tissu', titre: 'Meubles en tissu', photo: 'segou/gris' },
+  { id: 'cuir', nom: 'Cuir', titre: 'Meubles en cuir', photo: 'kayes/cognac' }
 ];
 
 const COULEURS = {
@@ -59,12 +76,11 @@ const SCENE = [
   { id: 'bougouni', couleur: 'gris', x: 11, y: 66 }
 ];
 
-/* Grandes photos de l'accueil : fichier de images/scenes/, meuble, couleur, titre, bouton. */
+/* Grandes photos de l'accueil. photo : fichier de images/scenes/ ; mot : le texte écrit à la main sur la photo (\n pour aller à la ligne). */
 const UNE = [
-  ['koulouba-vert', 'koulouba', 'vert', 'Du velours vert au salon', 'Voir le canapé'],
-  ['tombouctou-vert', 'tombouctou', 'vert', 'Une chambre où l’on se sent bien', 'Voir le lit'],
-  ['san-chene', 'san', 'chene', 'Une grande table pour la famille', 'Voir la table'],
-  ['badala-jaune', 'badala', 'jaune', 'Un canapé couleur soleil', 'Voir le canapé']
+  { photo: 'djoliba-beige', meuble: 'djoliba', couleur: 'beige', sur: 'Le salon', titre: 'Des meubles pour une maison où l’on est bien', texte: 'Regardez les photos, choisissez vos couleurs, écrivez-nous.', bouton: 'Voir les meubles', lien: 'catalogue', mot: 'Bienvenue\nà la maison' },
+  { photo: 'san-chene', meuble: 'san', couleur: 'chene', sur: 'La salle à manger', titre: 'Une grande table pour toute la famille', texte: 'Des tables en bois et des chaises à assortir.', bouton: 'Voir la salle à manger', lien: 'salle-a-manger', mot: 'À table\u00a0!' },
+  { photo: 'tombouctou-vert', meuble: 'tombouctou', couleur: 'vert', sur: 'La chambre', titre: 'Un lit de velours vert pour bien dormir', texte: 'Le lit Tombouctou existe aussi en bleu et en gris.', bouton: 'Voir la chambre', lien: 'chambre', mot: 'Bonne nuit' }
 ];
 
 /* Le meuble dont on change la couleur sur l'accueil (même pièce photographiée dans chaque couleur). */
@@ -76,3 +92,7 @@ const GALERIE = [
   ['koulouba', 'bleu', 'Salon'], ['bandiagara', 'noyer', 'Chambre'], ['kita', 'turquoise', 'Salle à manger'], ['bougouni', 'gris', 'Salon'],
   ['fana', 'brun', 'Bureau'], ['segou', 'gris', 'Salon'], ['macina', 'noyer', 'Chambre'], ['kita', 'bleu', 'Salle à manger']
 ];
+
+/* Accueil : les 4 petites photos du bloc idées, puis la rangée de 6 photos. */
+const IDEES = [['koulouba', 'vert'], ['badala', 'jaune'], ['segou', 'gris'], ['kati', 'chene']];
+const CHEZ_VOUS = [['kita', 'turquoise'], ['sikasso', 'bleu'], ['hombori', 'noyer'], ['bougouni', 'gris'], ['bandiagara', 'noyer'], ['fana', 'brun']];

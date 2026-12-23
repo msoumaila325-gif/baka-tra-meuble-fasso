@@ -165,7 +165,6 @@ Adresse d'origine = `https://amazon-berkeley-objects.s3.amazonaws.com/images/ori
 | images/produits/fana/brun-3.jpg | db/db0e4b84.jpg |
 | images/produits/fana/brun-4.jpg | 8d/8da74d31.jpg |
 | images/scenes/salon-cuir.jpg | 76/7641e3cf.jpg |
-| images/scenes/koulouba-vert.jpg | ec/ecb5970a.jpg |
 | images/scenes/tombouctou-vert.jpg | 85/8510c1d5.jpg |
 | images/scenes/san-chene.jpg | ff/ff30e941.jpg |
-| images/scenes/badala-jaune.jpg | 06/06bce230.jpg |
+| images/scenes/djoliba-beige.jpg | 1b/1b0b2e57.jpg |

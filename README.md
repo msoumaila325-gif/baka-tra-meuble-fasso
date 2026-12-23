@@ -4,7 +4,7 @@ Site statique : ouvrez `index.html` dans un navigateur, rien à installer. Pas d
 
 - `index.html` : la page (en-tête, pied de page)
 - `css/style.css` : couleurs et mise en page (les couleurs du logo sont en haut du fichier)
-- `js/donnees.js` : les meubles, les couleurs, les photos de l'accueil et le numéro WhatsApp
+- `js/donnees.js` : les meubles, les pièces, les matières, les couleurs, les textes et photos de l'accueil et le numéro WhatsApp
 - `js/site.js` : le fonctionnement (menus, catalogue, photos, sélection WhatsApp)
 - `js/animations.js` : les mouvements (photos de l'accueil, apparitions, passage d'une page à l'autre)
 - `images/` : logo, photos, et `SOURCES.md` pour l'origine de chaque photo

@@ -27,11 +27,16 @@ const lienWhatsapp = texte => `https://wa.me/${REGLAGES.whatsapp}?text=${encodeU
 const ligne = (id, couleur) => `${meuble(id).nom}, couleur ${nomCouleur(couleur).toLowerCase()}`;
 const messageMeuble = (id, couleur) => `Bonjour ${REGLAGES.nom}, je suis intéressé(e) par : ${ligne(id, couleur)}.`;
 const messageListe = liste => `Bonjour ${REGLAGES.nom}, voici ma sélection :\n${liste.map(s => `- ${ligne(s.id, s.couleur)}`).join('\n')}`;
+const question = texte => `Bonjour ${REGLAGES.nom}, ${texte.trim() || 'j’ai une question.'}`;
 const boutonWhatsapp = (texte, message, id = '') => `<a class="plein wa" ${id && `id="${id}"`} href="${lienWhatsapp(message)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.800 14.100c-.2.700-1.400 1.300-2 1.400-.5.100-1.200.100-1.900-.1-3.400-1-5.900-4.200-6.300-4.800-.4-.6-1.200-1.700-1.200-3s.7-1.900.9-2.200c.3-.3.600-.3.800-.3h.6c.2 0 .4 0 .6.500l.9 2.100c.1.200 0 .4-.1.500l-.5.600c-.2.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.2.100.4.100.5-.1l.8-1c.2-.2.400-.2.600-.1l2 .9c.3.200.5.200.5.400.1.100.1.600-.2 1z"/></svg>${texte}</a>`;
 
 /* ---------- Morceaux réutilisés ---------- */
 const fleche = (pas, nom) => `<button class="fleche ${pas < 0 ? 'av' : 'ap'}" data-pas="${pas}" aria-label="${nom}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pas < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
 const defile = (nom, vues) => `<div class="defile"><div class="piste" tabindex="0" role="group" aria-label="${nom}">${vues.join('')}</div>${fleche(-1, 'Photo précédente')}${fleche(1, 'Photo suivante')}</div>`;
+const suite = '<svg class="suite" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+const bouton = (texte, lien, classe = 'plein', plus = '') => `<a class="${classe}" href="#${lien}" ${plus}>${texte}${suite}</a>`;
+const ecrit = texte => `<p class="ecrit" data-ecrit>${texte}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C6 15.500 3 12 3 8.500 3 6 5 4 7.300 4c2 0 3.700 1.200 4.700 3.200C13 5.200 14.700 4 16.700 4 19 4 21 6 21 8.500c0 3.500-3 7-9 11.500z"/></svg></p>`;
+const photo = (cle, n = 2) => `images/produits/${cle}-${n}.jpg`;
 const coeur = m => `<button class="coeur" data-choisir="${m.id}" aria-pressed="${estChoisi(m)}" aria-label="Ajouter ${m.nom} à ma sélection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4 2.5 5.500 4.700 3.500 7.300 3.500c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.600 0 4.800 2 4.800 4.900 0 3.600-2.500 7.200-9.500 12.100z"/></svg></button>`;
 const nuances = m => `<div class="nuances" role="group" aria-label="Couleur">${m.couleurs.map(c =>
   `<button class="nuance" data-couleur="${c}" data-id="${m.id}" aria-pressed="${c === couleurDe(m)}" aria-label="${nomCouleur(c)}" title="${nomCouleur(c)}"><i style="--c:${COULEURS[c][1]}"></i></button>`).join('')}</div>`;
@@ -42,12 +47,12 @@ const carte = m => {
       <img class="un" src="${image(m.id, c)}" alt="" loading="lazy" width="500" height="400">
       <img class="deux" src="${image(m.id, c, 2)}" alt="" loading="lazy" width="500" height="400"></a>
     ${m.nouveau ? '<span class="badge">Nouveau</span>' : ''}${coeur(m)}
-    <h3><a href="#meuble-${m.id}">${m.nom}</a></h3>
+    <div class="corps"><h3><a href="#meuble-${m.id}">${m.nom}</a></h3>
     <p class="sous">${m.type}</p>${nuances(m)}
+    <a class="doux" data-demande="${m.id}" href="${lienWhatsapp(messageMeuble(m.id, c))}" target="_blank" rel="noopener" aria-label="Demander ${m.nom} sur WhatsApp">Demander<span> sur WhatsApp</span></a></div>
   </article>`;
 };
 const fil = (...liens) => `<nav class="fil large" aria-label="Fil d’Ariane"><a href="#accueil">Accueil</a>${liens.map(([t, h]) => ` / ${h ? `<a href="#${h}">${t}</a>` : t}`).join('')}</nav>`;
-const tuiles = CATEGORIES.map(c => `<a href="#${c.id}"><span class="fond"><img src="images/produits/${c.image}-1.jpg" alt="" width="300" height="300"></span>${c.nom}</a>`).join('');
 const grille = liste => `<div class="grille" data-suite>${liste.map(carte).join('')}</div>`;
 const galerie = titre => `<section class="large bande">
     <div data-entree>${titre}<div class="pieces" role="group" aria-label="Pièce">${['Tous', ...new Set(GALERIE.map(g => g[2]))].map((t, i) => `<button data-piece="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div></div>
@@ -55,31 +60,73 @@ const galerie = titre => `<section class="large bande">
 
 /* ---------- Accueil ---------- */
 const PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', LECTURE = '<path d="M8 5l11 7-11 7z"/>';
+const PICTOS = {
+  maison: '<path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>',
+  couleurs: '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 1.900-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12.500h.01M9.500 8h.01M14.500 8h.01"/>',
+  photo: '<path d="M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  message: '<path d="M4 5h16v11.500H10L5.500 20v-3.500H4zM8.500 9.500h7M8.500 12.500h4"/>',
+  coeur: '<path d="M12 20C6 15.500 3 12 3 8.500 3 6 5 4 7.300 4c2 0 3.700 1.200 4.700 3.200C13 5.200 14.700 4 16.700 4 19 4 21 6 21 8.500c0 3.500-3 7-9 11.500z"/>'
+};
+const picto = nom => `<svg class="picto" viewBox="0 0 24 24" aria-hidden="true">${PICTOS[nom]}</svg>`;
+const tete = (sur, titre, droite = '') => `<div class="entete" data-entree><div><p class="sur">${sur}</p><h2>${titre}</h2></div>${droite}</div>`;
+const deux = n => String(n).padStart(2, '0');
 function accueil() {
   const a = meuble(AMBIANCE), actif = i => i ? '' : 'actif';
+  const chiffres = `<dl class="chiffres">${[[MEUBLES.length, 'modèles'], [Object.keys(COULEURS).length, 'couleurs'], [PIECES.length, 'pièces']].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>`;
   return `<h1 class="cache">${REGLAGES.nom}</h1>
   <section class="hero" aria-label="À la une">
-    <div class="plans">${UNE.map(([f, id, c], i) => `<div class="plan ${actif(i)}"><picture><source media="(max-width:640px)" srcset="${image(id, c, 2)}"><img src="images/scenes/${f}.jpg" alt="${meuble(id).nom}, ${nomCouleur(c).toLowerCase()}" ${i ? 'loading="lazy"' : ''} width="2000" height="952"></picture></div>`).join('')}
-      ${fleche(-1, 'Photo précédente')}${fleche(1, 'Photo suivante')}</div>
-    <div class="large bandeau">
-      <div class="titres">${UNE.map(([, id, c, titre, bouton], i) => `<div class="${actif(i)}"><h2>${titre}</h2><a class="plein dore" href="#meuble-${id}" data-voir="${c}">${bouton}</a></div>`).join('')}</div>
-      <div class="reperes">${UNE.map((u, i) => `<button data-plan="${i}" class="${actif(i)}" aria-label="Photo ${i + 1}"><span><i></i></span></button>`).join('')}<button class="rond" id="pause" aria-label="Arrêter le défilement"><svg viewBox="0 0 24 24" aria-hidden="true">${PAUSE}</svg></button></div>
+    <div class="plans">${UNE.map((u, i) => `<div class="plan ${actif(i)}">
+      <div class="cadre"><img src="images/scenes/${u.photo}.jpg" alt="${meuble(u.meuble).nom}, ${nomCouleur(u.couleur).toLowerCase()}" ${i ? 'loading="lazy"' : ''} width="1680" height="1200">${ecrit(u.mot)}</div>
+      <div class="large"><div class="titres"><p class="sur">${u.sur}</p><h2>${u.titre}</h2><p>${u.texte}</p>${bouton(u.bouton, u.lien)}${chiffres}</div></div></div>`).join('')}</div>
+    <div class="reperes">
+      <div>${UNE.map((u, i) => `<button data-plan="${i}" class="${actif(i)}" aria-label="Photo ${i + 1}">${deux(i + 1)}<span><i></i></span></button>`).join('')}</div>
+      <div><button class="rond" id="pause" aria-label="Arrêter le défilement"><svg viewBox="0 0 24 24" aria-hidden="true">${PAUSE}</svg></button>${fleche(-1, 'Photo précédente')}${fleche(1, 'Photo suivante')}</div>
     </div>
   </section>
-  <section class="large bande"><h2 class="cache">Rayons</h2><div class="familles" data-suite>${tuiles}</div></section>
+  <section class="atouts"><ul class="large" data-suite>${[
+    ['maison', 'Toute la maison', 'Du salon au bureau'], ['couleurs', 'Plusieurs couleurs', 'À voir directement en photo'],
+    ['photo', 'Des photos de près', 'La pièce, le détail, la matière'], ['message', 'Simple à demander', 'On en parle sur WhatsApp']
+  ].map(([p, t, x]) => `<li>${picto(p)}<div><b>${t}</b><span>${x}</span></div></li>`).join('')}</ul></section>
+
+  <section class="large bande">${tete('Par meuble', 'Trouvez le meuble qu’il vous faut', bouton('Tout voir', 'catalogue', 'fin'))}
+    <div class="ronds" data-suite>${CATEGORIES.map(c => `<a href="#${c.id}"><span><img src="${photo(c.photo)}" alt="" loading="lazy" width="300" height="300"></span>${c.nom}</a>`).join('')}</div>
+    <div class="duo" data-suite>${[['salon', 'La collection salon', 'Un salon clair et moderne', 'Canapés, fauteuils et tables basses.', 'Voir le salon'], ['chambre', 'L’essentiel de la chambre', 'Une chambre calme et élégante', 'Lits, chevets, commodes et armoires.', 'Voir la chambre']].map(([id, sur, titre, texte, b]) =>
+      `<article class="fondu"><img src="${photo(PIECES.find(p => p.id === id).photo)}" alt="" loading="lazy" width="1200" height="1200"><div><p class="sur">${sur}</p><h3>${titre}</h3><p>${texte}</p>${bouton(b, id)}</div></article>`).join('')}</div>
+  </section>
+
   <section style="padding-bottom:clamp(40px,6vw,80px)">
-    <div class="large"><div class="entete" data-entree><h2>Nouveautés</h2><div class="bras" data-rail>${fleche(-1, 'Meubles précédents')}${fleche(1, 'Meubles suivants')}</div></div></div>
+    <div class="large">${tete('Nouveautés', 'Les derniers meubles arrivés', `<div class="bras" data-rail>${bouton('Tout voir', 'nouveautes', 'fin')}${fleche(-1, 'Meubles précédents')}${fleche(1, 'Meubles suivants')}</div>`)}</div>
     <div class="rail" id="rail" tabindex="0" role="group" aria-label="Nouveautés" data-suite>${MEUBLES.filter(m => m.nouveau).map(carte).join('')}</div>
   </section>
-  <section class="ambiance">
-    <div class="scene"><img src="${image(a.id, couleurDe(a), 2)}" alt="${a.nom}" loading="lazy" width="1200" height="1200"></div>
-    <div data-entree><h2>Changez la couleur, regardez la pièce</h2><p><b>${a.nom}</b>, <span id="nom-ambiance">${nomCouleur(couleurDe(a)).toLowerCase()}</span></p>
-      <div class="nuances" role="group" aria-label="Couleur">${a.couleurs.map(c => `<button class="nuance" data-ambiance="${c}" aria-pressed="${c === couleurDe(a)}" aria-label="${nomCouleur(c)}"><i style="--c:${COULEURS[c][1]}"></i></button>`).join('')}</div>
-      <a class="plein" href="#meuble-${a.id}">Voir ce fauteuil</a></div>
+
+  <section class="trio">
+    <div class="glisse"><img src="${photo('niono/noyer')}" alt="Table à manger Niono avec des chaises jaunes" loading="lazy" data-parallaxe width="1200" height="1200"></div>
+    <div class="dit" data-entree><p class="sur">La salle à manger</p><h2>Le plaisir de manger ensemble</h2><p>Des tables pour six ou huit personnes et des chaises pour les accompagner.</p>${bouton('Voir les tables', 'tables')}</div>
+    <div class="gestes"><h2>Choisir, c’est simple</h2><ol data-suite>${[['photo', 'Faites défiler les photos'], ['couleurs', 'Touchez une couleur'], ['coeur', 'Gardez vos préférés'], ['message', 'Envoyez-les sur WhatsApp']].map(([p, t]) => `<li>${picto(p)}${t}</li>`).join('')}</ol></div>
   </section>
-  ${galerie('<h2 style="margin-bottom:20px">Chez vous, pièce par pièce</h2>')}
-  <section class="appel"><img src="images/scenes/salon-cuir.jpg" alt="" loading="lazy" data-parallaxe width="1800" height="960">
-    <div data-entree><h2>Un meuble vous plaît&nbsp;?</h2><p>Écrivez-nous, on en parle sur WhatsApp.</p>${boutonWhatsapp('Ouvrir WhatsApp', `Bonjour ${REGLAGES.nom}, j’ai une question.`)}</div></section>`;
+  <section class="large matieres" aria-label="Matières" data-suite>${MATIERES.map(x => { const n = MEUBLES.filter(m => m.mat === x.nom).length; return `<a href="#${x.id}"><img src="${photo(x.photo, 4)}" alt="" loading="lazy" width="96" height="96"><b>${x.nom}</b><span>${n} modèles</span></a>`; }).join('')}</section>
+
+  <section class="idees">
+    <div class="glisse"><img src="${photo('bougouni/gris')}" alt="Fauteuil Bougouni gris près d’un mur bleu" loading="lazy" data-parallaxe width="1200" height="1200"></div>
+    <div class="dit" data-entree><p class="sur">Des idées pour chez vous</p><h2>Un seul meuble peut changer la pièce</h2><p>Regardez nos meubles installés dans une pièce.</p>${bouton('Voir les idées', 'inspirations')}</div>
+    <div class="quatre" data-suite>${IDEES.map(([id, c]) => `<a href="#meuble-${id}" data-voir="${c}" aria-label="${meuble(id).nom}"><img src="${image(id, c, 2)}" alt="" loading="lazy" width="400" height="400"></a>`).join('')}</div>
+    ${ecrit('Chez vous,\nà votre\ngoût')}
+  </section>
+
+  <section class="large bande">${tete('Essayez', 'Changez la couleur, regardez la pièce')}
+    <div class="ambiance"><div class="scene"><img src="${image(a.id, couleurDe(a), 2)}" alt="${a.nom}" loading="lazy" width="1200" height="1200"></div>
+    <div data-entree><h3>${a.nom}</h3><p class="sous">Couleur : <span id="nom-ambiance">${nomCouleur(couleurDe(a)).toLowerCase()}</span></p>
+      <div class="nuances" role="group" aria-label="Couleur">${a.couleurs.map(c => `<button class="nuance" data-ambiance="${c}" aria-pressed="${c === couleurDe(a)}" aria-label="${nomCouleur(c)}"><i style="--c:${COULEURS[c][1]}"></i></button>`).join('')}</div>
+      ${bouton('Voir ce fauteuil', 'meuble-' + a.id)}</div></div>
+  </section>
+
+  <section class="large" style="padding-bottom:clamp(40px,6vw,80px)">${tete('Dans la maison', 'Nos meubles en situation', bouton('Toutes les photos', 'inspirations', 'fin'))}
+    <div class="six" data-suite>${CHEZ_VOUS.map(([id, c]) => `<a href="#meuble-${id}" data-voir="${c}" aria-label="${meuble(id).nom}"><img src="${image(id, c, 2)}" alt="" loading="lazy" width="400" height="400"></a>`).join('')}</div>
+  </section>
+
+  <section class="mot fondu"><img src="${photo('nioro/noyer')}" alt="" loading="lazy" width="1200" height="1200">
+    <div class="large"><div data-entree><h2>Une question sur un meuble&nbsp;?</h2><p>Écrivez-la ici, elle s’ouvre dans WhatsApp.</p>
+      <div class="ecrire"><label class="cache" for="mot">Votre question</label><input id="mot" type="text" placeholder="Votre question" autocomplete="off">${boutonWhatsapp('Écrire sur WhatsApp', question(''), 'mot-wa')}</div></div></div></section>`;
 }
 
 /* ---------- Nouveautés, inspirations, contact ---------- */
@@ -100,26 +147,33 @@ const contact = () => `${fil(['Contact'])}<section class="large" style="padding-
     <div><h3>Gardez vos préférés</h3><p>Le cœur ajoute le meuble à votre sélection, dans la couleur affichée.</p></div>
     <div><h3>Écrivez-nous</h3><p>WhatsApp s’ouvre avec le nom et la couleur de chaque meuble déjà écrits.</p></div>
   </div>
-  <p style="margin-top:32px">${boutonWhatsapp('Ouvrir WhatsApp', `Bonjour ${REGLAGES.nom}, j’ai une question.`)}</p></section>`;
+  <p style="margin-top:32px">${boutonWhatsapp('Ouvrir WhatsApp', question(''))}</p></section>`;
 
 /* ---------- Catalogue ---------- */
 const vierge = () => ({ couleurs: [], matieres: [] });
-let filtre = vierge(), rayon = '';
+let filtre = vierge(), rayon;
+/* Une page de liste : tous les meubles, une catégorie, une pièce ou une matière. */
+function listeDe(id) {
+  if (id === 'catalogue') return { nom: 'Tous les meubles', meubles: MEUBLES };
+  const c = CATEGORIES.find(x => x.id === id), p = PIECES.find(x => x.id === id), t = MATIERES.find(x => x.id === id);
+  return c ? { nom: c.nom, meubles: MEUBLES.filter(m => m.cat === id) }
+    : p ? { nom: p.nom, meubles: p.meubles.map(meuble) }
+    : t && { nom: t.titre, meubles: MEUBLES.filter(m => m.mat === t.nom) };
+}
 const TESTS = {
   couleurs: m => !filtre.couleurs.length || m.couleurs.some(c => filtre.couleurs.includes(c)),
   matieres: m => !filtre.matieres.length || filtre.matieres.includes(m.mat)
 };
-const trouver = sauf => MEUBLES.filter(m => (!rayon || m.cat === rayon) && Object.keys(TESTS).every(k => k === sauf || TESTS[k](m)));
+const trouver = sauf => rayon.meubles.filter(m => Object.keys(TESTS).every(k => k === sauf || TESTS[k](m)));
 function catalogue() {
-  const titre = CATEGORIES.find(c => c.id === rayon)?.nom ?? 'Tous les meubles';
-  const base = MEUBLES.filter(m => !rayon || m.cat === rayon);
+  const { nom: titre, meubles: base } = rayon, matieres = [...new Set(base.map(m => m.mat))].sort();
   const cases = (cle, valeurs, nom) => valeurs.map(v => `<label class="coche"><input type="checkbox" id="f-${v}" data-f="${cle}" value="${v}" ${filtre[cle].includes(v) ? 'checked' : ''}>${nom(v)}<small data-nb="${cle}:${v}"></small></label>`).join('');
   return `${fil([titre])}
   <div class="large"><h1>${titre}</h1></div>
   <div class="large liste">
     <details class="filtres" ${matchMedia('(min-width:961px)').matches ? 'open' : ''}><summary>Filtrer</summary><form id="filtres">
       <fieldset><legend>Couleur</legend>${cases('couleurs', Object.keys(COULEURS).filter(c => base.some(m => m.couleurs.includes(c))), c => `<i style="--c:${COULEURS[c][1]}"></i>${nomCouleur(c)}`)}</fieldset>
-      <fieldset><legend>Matière</legend>${cases('matieres', [...new Set(base.map(m => m.mat))].sort(), x => x)}</fieldset>
+      ${matieres.length > 1 ? `<fieldset><legend>Matière</legend>${cases('matieres', matieres, x => x)}</fieldset>` : ''}
     </form></details>
     <div><p id="nb" aria-live="polite" style="margin-bottom:16px;font-weight:650"></p><div id="resultats"></div></div>
   </div>`;
@@ -210,10 +264,10 @@ function afficher(e) {
 }
 function dessiner(avant) {
   const m = route.startsWith('meuble-') && meuble(route.slice(7));
-  const cat = CATEGORIES.find(c => c.id === route);
+  const liste = listeDe(route);
   let titre = '';
-  if (cat || route === 'catalogue') {
-    rayon = cat ? route : ''; titre = cat?.nom ?? 'Tous les meubles';
+  if (liste) {
+    rayon = liste; titre = liste.nom;
     if (avant !== route) filtre = vierge();
     page.innerHTML = catalogue(); filtrer();
   } else if (m) { titre = m.nom; page.innerHTML = fiche(m); photos(m); }
@@ -221,7 +275,7 @@ function dessiner(avant) {
   else { page.innerHTML = accueil(); Anim.une($('.hero')); }
   document.title = (titre && `${titre}, `) + REGLAGES.nom;
   for (const a of tous('#menu > a, .rayon > button')) {
-    const ici = a.hash ? a.hash === '#' + route : a.parentElement.dataset.rayon === (m ? m.cat : route);
+    const ici = a.hash ? a.hash === '#' + route : a.parentElement.dataset.rayon === (PIECES.some(p => p.id === route) ? 'pieces' : liste || m ? 'meubles' : '');
     ici ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   }
   Anim.suivre(page);
@@ -229,14 +283,20 @@ function dessiner(avant) {
 
 /* ---------- Recherche ---------- */
 const simple = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const vider = () => { $('#q').value = ''; $('#trouves').textContent = ''; };
+const vider = () => ouvrirRecherche(false);
+function ouvrirRecherche(oui) {
+  $('#q').value = ''; $('#trouves').textContent = '';
+  $('#recherche').classList.toggle('ouvert', oui); $('#loupe').setAttribute('aria-expanded', oui);
+  if (oui) { ouvrirMenu(false); $('#q').focus(); }
+}
 function chercher() {
   const mots = simple($('#q').value).split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/s$/, ''));
   if (!mots.length) { $('#trouves').textContent = ''; return; }
+  const dansNom = m => mots.filter(x => simple(m.nom).includes(x)).length; // le nom compte plus que la catégorie
   const trouves = MEUBLES.filter(m => {
     const texte = simple([m.nom, m.type, m.mat, CATEGORIES.find(c => c.id === m.cat).nom, ...m.couleurs.map(nomCouleur)].join(' '));
     return mots.every(x => texte.includes(x));
-  }).slice(0, 6);
+  }).sort((a, b) => dansNom(b) - dansNom(a)).slice(0, 6);
   $('#trouves').innerHTML = trouves.map(m => {
     const c = m.couleurs.find(x => mots.includes(simple(nomCouleur(x)))) ?? couleurDe(m);
     return `<a href="#meuble-${m.id}" data-voir="${c}"><img src="${image(m.id, c)}" alt="" width="64" height="51"><span><b>${m.nom}</b><br><span class="sous">${m.type}</span></span></a>`;
@@ -251,14 +311,15 @@ function marquer(m) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button, a');
   if (!e.target.closest('header')) ouvrirMenu(false);
-  if (!e.target.closest('#recherche')) vider();
+  if (!e.target.closest('#recherche, #loupe')) vider();
   if (!b) return;
   const d = b.dataset;
+  if (b.id === 'loupe') return ouvrirRecherche(!$('#recherche').classList.contains('ouvert'));
   if (b.id === 'ouvrir') return ouvrirMenu(!$('#menu').classList.contains('ouvert'));
   if (b.parentElement.matches('.rayon')) {
     const id = b.parentElement.dataset.rayon;
-    // À la souris le survol ouvre déjà le menu : le clic mène au rayon.
-    if (large.matches && e.detail && e.pointerType !== 'touch') { parLien = true; location.hash = id; return; }
+    // À la souris le survol ouvre déjà le menu : le clic mène à la liste.
+    if (large.matches && e.detail && e.pointerType !== 'touch') { parLien = true; location.hash = id === 'meubles' ? 'catalogue' : 'inspirations'; return; }
     return ouvrirRayon(b.parentElement.classList.contains('ouvert') ? null : id);
   }
   if (b.hash) { parLien = b.hash !== location.hash; if (!parLien && b.closest('header')) { ouvrirMenu(false); vider(); scrollTo(0, 0); } }
@@ -273,7 +334,7 @@ document.addEventListener('click', e => {
   } else if (d.couleur) {
     const m = meuble(d.id); couleurVue[m.id] = d.couleur;
     for (const x of tous(`.nuance[data-id="${m.id}"]`, page)) x.setAttribute('aria-pressed', x.dataset.couleur === d.couleur);
-    for (const c of tous(`[data-carte="${m.id}"]`, page)) { $('.un', c).src = image(m.id, d.couleur); $('.deux', c).src = image(m.id, d.couleur, 2); }
+    for (const c of tous(`[data-carte="${m.id}"]`, page)) { $('.un', c).src = image(m.id, d.couleur); $('.deux', c).src = image(m.id, d.couleur, 2); $('.doux', c).href = lienWhatsapp(messageMeuble(m.id, d.couleur)); }
     if (route === 'meuble-' + m.id) { photos(m); Anim.fondu($('.galerie .piste', page)); }
     marquer(m);
   } else if (d.ambiance) {
@@ -288,7 +349,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'pause') {
     const arret = $('.hero').classList.toggle('pause');
     b.setAttribute('aria-label', arret ? 'Reprendre le défilement' : 'Arrêter le défilement'); $('svg', b).innerHTML = arret ? LECTURE : PAUSE;
-  } else if (d.pas && b.closest('.plans')) Anim.avancer(+d.pas);
+  } else if (d.pas && b.closest('.hero')) Anim.avancer(+d.pas);
   else if (d.pas && b.closest('[data-rail]')) {
     const p = $('#rail'), fin = p.scrollWidth - p.clientWidth - 4;
     p.scrollTo({ left: d.pas > 0 && p.scrollLeft >= fin ? 0 : d.pas < 0 && p.scrollLeft < 4 ? fin + 4 : p.scrollLeft + d.pas * p.clientWidth * .75, behavior: Anim.calme() ? 'instant' : 'smooth' });
@@ -303,38 +364,38 @@ document.addEventListener('click', e => {
   else if ('zero' in d) { filtre = vierge(); dessiner(route); }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'mot') return $('#mot-wa').click();
   if (e.key !== 'Escape') return;
-  const ouvert = $('.rayon.ouvert > button') ?? ($('#menu').classList.contains('ouvert') && $('#ouvrir'));
+  const ouvert = ($('#recherche').classList.contains('ouvert') && $('#loupe')) || $('.rayon.ouvert > button') || ($('#menu').classList.contains('ouvert') && $('#ouvrir'));
   ouvrirMenu(false); vider(); if (ouvert) ouvert.focus();
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') return chercher();
+  if (t.id === 'mot') { $('#mot-wa').href = lienWhatsapp(question(t.value)); return; }
   if (!t.dataset.f) return;
   const s = filtre[t.dataset.f]; t.checked ? s.push(t.value) : s.splice(s.indexOf(t.value), 1); filtrer();
 });
 $('#recherche').addEventListener('submit', e => { e.preventDefault(); $('#trouves a')?.click(); });
 
 /* ---------- Menu ---------- */
-$('#menu').innerHTML = `<a href="#nouveautes">Nouveautés</a>${CATEGORIES.map(c => {
-  const liste = MEUBLES.filter(m => m.cat === c.id);
-  return `<div class="rayon" data-rayon="${c.id}"><button aria-expanded="false">${c.nom}</button><div class="mega"><div>
-    <ul><li><a href="#${c.id}">Tout voir</a></li>${liste.map(m => `<li><a href="#meuble-${m.id}" data-apercu="${image(m.id, m.couleurs[0], 2)}">${m.nom}</a></li>`).join('')}</ul>
-    <figure><img src="${image(liste[0].id, liste[0].couleurs[0], 2)}" alt="" loading="lazy"></figure></div></div></div>`;
-}).join('')}<a href="#inspirations">Inspirations</a><a href="#contact">Contact</a>`;
+const liens = liste => liste.map(x => `<li><a href="#${x.id}">${x.nom}</a></li>`).join('');
+$('#menu').innerHTML = `<a href="#accueil">Accueil</a>
+  <div class="rayon" data-rayon="meubles"><button aria-expanded="false">Meubles</button><div class="mega"><div class="large">
+    <a class="tous" href="#catalogue">Tous les meubles</a>
+    <ul class="colonnes">${CATEGORIES.map(c => `<li><a href="#${c.id}">${c.nom}</a><ul>${liens(MEUBLES.filter(m => m.cat === c.id).map(m => ({ id: 'meuble-' + m.id, nom: m.nom })))}</ul></li>`).join('')}</ul></div></div></div>
+  <div class="rayon" data-rayon="pieces"><button aria-expanded="false">Pièces</button><div class="mega"><div class="large">
+    <ul class="vignes">${PIECES.map(p => `<li><a href="#${p.id}"><img src="${photo(p.photo)}" alt="" loading="lazy" width="400" height="300">${p.nom}</a></li>`).join('')}</ul></div></div></div>
+  <a href="#nouveautes">Nouveautés</a><a href="#inspirations">Inspirations</a><a href="#contact">Contact</a>`;
 let attente;
 for (const x of tous('.rayon')) {
   x.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && large.matches) { clearTimeout(attente); attente = setTimeout(() => ouvrirRayon(x.dataset.rayon), $('.rayon.ouvert') ? 60 : 160); } });
   x.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && large.matches) { clearTimeout(attente); attente = setTimeout(() => ouvrirRayon(null), 220); } });
-  // La photo du menu suit le meuble survolé.
-  for (const nom of ['pointerover', 'focusin']) x.addEventListener(nom, e => {
-    const a = e.target.closest('[data-apercu]'), cadre = $('figure', x);
-    if (a && large.matches && !cadre.lastElementChild.src.endsWith(a.dataset.apercu)) Anim.superposer(cadre, a.dataset.apercu);
-  });
 }
 $('#menu').addEventListener('focusout', e => { if (large.matches && e.relatedTarget && !$('#menu').contains(e.relatedTarget)) ouvrirRayon(null); });
 large.addEventListener('change', () => ouvrirMenu(false));
-$('#pied-rayons').innerHTML = CATEGORIES.map(c => `<li><a href="#${c.id}">${c.nom}</a></li>`).join('');
+$('#pied-rayons').innerHTML = liens(CATEGORIES);
+$('#pied-pieces').innerHTML = liens(PIECES);
 sauver();
 addEventListener('hashchange', afficher);
 afficher();

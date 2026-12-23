@@ -11,12 +11,14 @@ const Anim = (() => {
     for (const { target, isIntersecting } of entrees) {
       if (!isIntersecting) continue;
       oeil.unobserve(target);
+      // Les mots écrits à la main se tracent de gauche à droite.
+      if ('ecrit' in target.dataset) { target.animate([{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -5% -20% 0)' }], { duration: 1600, delay: 250, easing: 'ease-in-out', fill: 'backwards' }); continue; }
       target.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: 70 * rang++, easing: ELAN, fill: 'backwards' });
     }
   });
   function suivre(racine) {
     if (calme()) return;
-    for (const x of racine.querySelectorAll('[data-entree], [data-suite] > *')) oeil.observe(x);
+    for (const x of racine.querySelectorAll('[data-entree], [data-suite] > *, [data-ecrit]')) oeil.observe(x);
   }
 
   /* Grandes photos de l'accueil. La barre qui se remplit donne le rythme : à la fin, photo suivante. */
@@ -24,7 +26,7 @@ const Anim = (() => {
   function montrer(n) {
     const total = hero.querySelectorAll('.plan').length;
     numero = (n + total) % total;
-    for (const groupe of ['.plan', '.titres > div', '[data-plan]']) hero.querySelectorAll(groupe).forEach((x, i) => x.classList.toggle('actif', i === numero));
+    for (const groupe of ['.plan', '[data-plan]']) hero.querySelectorAll(groupe).forEach((x, i) => x.classList.toggle('actif', i === numero));
     hero.querySelectorAll('.plan')[(numero + 1) % total].querySelector('img').loading = 'eager';
   }
   const avancer = pas => montrer(numero + pas);
@@ -104,6 +106,7 @@ const Anim = (() => {
       prevu = false;
       for (const x of document.querySelectorAll('[data-parallaxe]')) {
         const r = x.parentElement.getBoundingClientRect();
+        // La photo dépasse de 12 % en haut et en bas de son cadre.
         if (r.bottom > 0 && r.top < innerHeight) x.style.transform = `translateY(${((r.top + r.height / 2 - innerHeight / 2) / innerHeight * -8).toFixed(2)}%)`;
       }
     });
